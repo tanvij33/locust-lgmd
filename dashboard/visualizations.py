@@ -13,17 +13,17 @@ from core.decision_engine import ThreatLevel
 from core.looming_detector import LoomingEstimate
 
 THREAT_COLORS = {
-    ThreatLevel.SAFE.value: "#10B981",
-    ThreatLevel.MONITOR.value: "#F59E0B",
+    ThreatLevel.SAFE.value: "#34D399",
+    ThreatLevel.MONITOR.value: "#FBBF24",
     ThreatLevel.WARNING.value: "#FB923C",
-    ThreatLevel.CRITICAL.value: "#EF4444",
+    ThreatLevel.CRITICAL.value: "#F87171",
 }
 
 PLOTLY_LAYOUT_BASE = dict(
     template="plotly_dark",
-    paper_bgcolor="rgba(17, 24, 39, 0.0)",
-    plot_bgcolor="rgba(15, 23, 42, 0.65)",
-    font=dict(family="Inter, system-ui, sans-serif", color="#E2E8F0", size=12),
+    paper_bgcolor="rgba(15, 26, 20, 0.0)",
+    plot_bgcolor="rgba(13, 24, 18, 0.72)",
+    font=dict(family="Inter, system-ui, sans-serif", color="#E2ECE6", size=12),
     margin=dict(l=48, r=20, t=55, b=78),
 )
 
@@ -95,9 +95,9 @@ def plot_activation_timeline(df: pd.DataFrame) -> go.Figure:
             y=df["lgmd_activation"],
             name="LGMD Activation (Smoothed)",
             mode="lines",
-            line=dict(color="#00E5FF", width=2.5),
+            line=dict(color="#34D399", width=2.5),
             fill="tozeroy",
-            fillcolor="rgba(0, 229, 255, 0.12)",
+            fillcolor="rgba(52, 211, 153, 0.14)",
         )
     )
     if "mean_excitation" in df:
@@ -107,7 +107,7 @@ def plot_activation_timeline(df: pd.DataFrame) -> go.Figure:
                 y=df["mean_excitation"],
                 name="Mean Excitation",
                 mode="lines",
-                line=dict(color="#38BDF8", width=1.5, dash="dot"),
+                line=dict(color="#6EE7B7", width=1.5, dash="dot"),
             )
         )
     if "ffi_value" in df:
@@ -117,7 +117,7 @@ def plot_activation_timeline(df: pd.DataFrame) -> go.Figure:
                 y=df["ffi_value"],
                 name="Feed-Forward Inhibition",
                 mode="lines",
-                line=dict(color="#F59E0B", width=1.5, dash="dash"),
+                line=dict(color="#FBBF24", width=1.5, dash="dash"),
             )
         )
 
@@ -206,10 +206,10 @@ def plot_algorithm_comparison(summary_df: pd.DataFrame) -> go.Figure:
         return fig
 
     metrics = [
-        ("Accuracy", "#00E5FF"),
-        ("Precision", "#38BDF8"),
-        ("Recall", "#10B981"),
-        ("FPR", "#EF4444"),
+        ("Accuracy", "#34D399"),
+        ("Precision", "#FBBF24"),
+        ("Recall", "#6EE7B7"),
+        ("FPR", "#F87171"),
     ]
     for col, color in metrics:
         fig.add_trace(

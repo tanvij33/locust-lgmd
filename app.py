@@ -26,7 +26,9 @@ from core.preprocessing import FramePreprocessor, PreprocessedFrame, Preprocessi
 from dashboard.components import (
     inject_custom_css,
     render_about_section,
+    render_how_it_works_strip,
     render_metric_card,
+    render_tab_guide,
     render_threat_banner,
 )
 from dashboard.visualizations import (
@@ -262,15 +264,18 @@ with st.sidebar:
 # ---------------------------------------------------------------------------
 st.markdown(
     """
-    <div style="display:flex; justify-content:space-between; align-items:flex-end; margin-bottom:0.5rem;">
-        <div>
-            <h1 style="margin:0;">LOCUST LGMD</h1>
-            <p style="margin:0; color:#38BDF8; font-size:0.95rem;">
-                Bio-inspired Visual Collision Detection &amp; Time-to-Contact Telemetry
-            </p>
-        </div>
-        <div style="text-align:right; color:#94A3B8; font-size:0.82rem;">
-            Research Question: <em>Can bio-inspired looming math detect collisions without heavy object-recognition DL?</em>
+    <div class="bio-hero">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+            <div>
+                <h1 style="margin:0; font-size:2.0rem;">🦗 LOCUST LGMD</h1>
+                <p style="margin:0.15rem 0 0 0; color:#34D399; font-size:0.98rem; font-weight:500;">
+                    Bio-Inspired Visual Collision Detection &amp; Time-to-Contact Telemetry
+                </p>
+            </div>
+            <div style="text-align:right; color:#9BB8A8; font-size:0.84rem; max-width:420px;">
+                <span style="color:#FBBF24; font-weight:600;">Research Goal:</span>
+                Detect impending collisions using insect-inspired visual expansion math — no heavy object-recognition AI required.
+            </div>
         </div>
     </div>
     """,
@@ -299,33 +304,22 @@ with tabs[0]:
 
     c1, c2, c3, c4 = st.columns(4)
     with c1:
-        render_metric_card("System Status", "ONLINE", "#10B981")
+        render_metric_card("System Status", "ONLINE", "#34D399")
     with c2:
         src_txt = st.session_state.video_source_label if meta else "No Video Loaded"
-        render_metric_card("Video Input", src_txt[:22], "#38BDF8")
+        render_metric_card("Video Input", src_txt[:22], "#6EE7B7")
     with c3:
         state_val = latest_dec.threat_level.value if latest_dec else "SAFE"
-        render_metric_card("Collision-Risk State", state_val, THREAT_COLORS.get(state_val, "#10B981"))
+        render_metric_card("Collision-Risk State", state_val, THREAT_COLORS.get(state_val, "#34D399"))
     with c4:
         act_val = f"{latest_lgmd.smoothed_activation:.3f}" if latest_lgmd else "0.000"
-        render_metric_card("Latest LGMD Activation", act_val, "#00E5FF")
+        render_metric_card("Latest LGMD Activation", act_val, "#FBBF24")
 
     if latest_dec:
         render_threat_banner(latest_dec)
 
-    st.markdown(
-        """
-        ### System Overview
-        **LOCUST LGMD** implements a simplified computational model of the locust **Lobula Giant Movement
-        Detector (LGMD)** neuron to detect impending collisions directly from visual expansion (*looming*)
-        without relying on deep-learning object classification.
-
-        - **Quick Start:** Go to **Live Detection** to upload an MP4/AVI/MOV video, capture from webcam,
-          or load a synthetic approaching-object video with one click.
-        - **Scientific Validation:** Use **Simulation Lab** and **Performance Analytics** to run
-          ground-truth benchmarks comparing Frame-Difference, LGMD without inhibition, and Complete LGMD.
-        """
-    )
+    render_how_it_works_strip()
+    render_tab_guide()
 
     with st.expander("📖 Key Terms & Telemetry Glossary", expanded=True):
         g1, g2 = st.columns(2)
@@ -396,7 +390,8 @@ with tabs[0]:
 # TAB 2: LIVE DETECTION
 # ---------------------------------------------------------------------------
 with tabs[1]:
-    st.subheader("Video Input & Frame-by-Frame Looming Detection")
+    st.subheader("Step 1: Choose a Video Source")
+    st.caption("Upload a real video, generate a synthetic test video, or snap a webcam frame.")
 
     in_col1, in_col2, in_col3 = st.columns([2, 1.3, 1.2])
     with in_col1:
@@ -509,23 +504,23 @@ with tabs[1]:
 
             vcol1, vcol2 = st.columns(2)
             with vcol1:
-                st.markdown("**Original Video + Looming & Corridor Overlay**")
+                st.markdown("**What the Camera Sees** *(Bounding Box + Center Collision Corridor)*")
                 annot_bgr = render_annotated_original(
                     st.session_state.latest_orig_bgr, loom, dec.threat_level
                 )
                 st.image(cv2.cvtColor(annot_bgr, cv2.COLOR_BGR2RGB), use_container_width=True)
             with vcol2:
-                st.markdown("**Processed ON/OFF Visual Activity (Cyan=ON, Orange=OFF)**")
+                st.markdown("**What the Locust Eye Sees** *(Green = Brightening ON, Coral = Darkening OFF)*")
                 st.image(
                     cv2.cvtColor(prep.visualization_bgr, cv2.COLOR_BGR2RGB),
                     use_container_width=True,
                 )
 
             m1, m2, m3, m4 = st.columns(4)
-            m1.metric("LGMD Activation", f"{lgmd_out.smoothed_activation:.3f}")
-            m2.metric("Expansion Rate (θ̇)", f"{loom.expansion_rate_rad_s:.3f} rad/s")
+            m1.metric("LGMD Firing Score (0–1)", f"{lgmd_out.smoothed_activation:.3f}")
+            m2.metric("Growth Speed (θ̇)", f"{loom.expansion_rate_rad_s:.3f} rad/s")
             ttc_disp = f"{loom.ttc_seconds:.2f} s" if loom.ttc_seconds is not None else "N/A"
-            m3.metric("Estimated TTC (τ)", ttc_disp)
+            m3.metric("Time to Impact (TTC)", ttc_disp)
             m4.metric("Looming Confidence", f"{loom.looming_confidence:.2f}")
 
             if st.session_state.is_playing:
@@ -560,12 +555,15 @@ with tabs[2]:
         with h1:
             st.markdown("**1. Excitation Map**")
             st.image(render_heatmap_rgb(lgmd_out.excitation_map, cv2.COLORMAP_OCEAN), use_container_width=True)
+            st.caption("All raw ON/OFF motion detected across the frame.")
         with h2:
             st.markdown("**2. Lateral Inhibition Map**")
             st.image(render_heatmap_rgb(lgmd_out.lateral_inhibition_map, cv2.COLORMAP_PLASMA), use_container_width=True)
+            st.caption("Delayed surround suppression that cancels clutter & noise.")
         with h3:
             st.markdown("**3. Post-Inhibition LGMD Field**")
             st.image(render_heatmap_rgb(lgmd_out.post_inhibition_map, cv2.COLORMAP_INFERNO), use_container_width=True)
+            st.caption("Only coherent expanding edges survive to drive the LGMD alert.")
     else:
         st.info("Process at least one frame in **Live Detection** to inspect live neural layer maps.")
 

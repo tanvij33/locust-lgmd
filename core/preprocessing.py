@@ -149,20 +149,20 @@ class FramePreprocessor:
         """Render ON (cyan/blue) and OFF (orange/red) channels onto a dark charcoal canvas."""
         h, w = on_channel.shape
         canvas = np.zeros((h, w, 3), dtype=np.uint8)
-        canvas[:, :] = (24, 18, 14)  # Dark navy/charcoal BGR
+        canvas[:, :] = (18, 26, 20)  # Dark forest-charcoal BGR
 
         on_scaled = np.clip(on_channel * 4.5, 0.0, 1.0)
         off_scaled = np.clip(off_channel * 4.5, 0.0, 1.0)
 
-        # BGR channels: ON -> Cyan (B=255, G=220, R=30), OFF -> Orange/Red (B=40, G=120, R=255)
+        # BGR channels: ON -> Emerald-Mint (B=153, G=211, R=52), OFF -> Warm Amber-Coral (B=60, G=140, R=248)
         canvas[:, :, 0] = np.clip(
-            canvas[:, :, 0] + on_scaled * 230 + off_scaled * 30, 0, 255
+            canvas[:, :, 0] + on_scaled * 150 + off_scaled * 50, 0, 255
         ).astype(np.uint8)
         canvas[:, :, 1] = np.clip(
-            canvas[:, :, 1] + on_scaled * 200 + off_scaled * 110, 0, 255
+            canvas[:, :, 1] + on_scaled * 210 + off_scaled * 130, 0, 255
         ).astype(np.uint8)
         canvas[:, :, 2] = np.clip(
-            canvas[:, :, 2] + on_scaled * 20 + off_scaled * 240, 0, 255
+            canvas[:, :, 2] + on_scaled * 50 + off_scaled * 245, 0, 255
         ).astype(np.uint8)
 
         if centroid is not None:
